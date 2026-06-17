@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger & Grill River</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandBg: '#111111',
+                        brandPrimary: '#FF6B00',
+                        brandSecondary: '#FFB347',
+                    },
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #111111;
+            color: #ffffff;
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(255, 107, 0, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #FF6B00 0%, #FFB347 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111111;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 107, 0, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF6B00;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-brandPrimary selection:text-white pb-12">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+        
+        <header class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden shadow-2xl">
+            <div class="absolute -right-16 -top-16 w-40 h-40 bg-brandPrimary/10 rounded-full blur-3xl"></div>
+            <div class="absolute -left-16 -bottom-16 w-40 h-40 bg-brandSecondary/10 rounded-full blur-3xl"></div>
+            
+            <div class="text-center sm:text-left z-10">
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight flex items-center justify-center sm:justify-start gap-3">
+                    <span class="animate-bounce">🍔</span> 
+                    <span class="text-gradient">Burger & Grill River</span>
+                </h1>
+                <p class="text-gray-400 mt-2 font-medium tracking-wide">Persiapan Acara Bareng</p>
+            </div>
+            
+            <div class="glass-card bg-brandPrimary/10 border-brandPrimary/20 px-6 py-3 rounded-2xl flex items-center gap-3 shadow-inner z-10">
+                <div class="w-3 h-3 bg-brandPrimary rounded-full animate-ping"></div>
+                <span class="text-sm font-semibold tracking-wider uppercase text-gray-300">Jumlah Peserta:</span>
+                <span class="text-2xl font-black text-brandPrimary" id="participant-count-badge">17</span>
+                <span class="text-sm font-medium text-gray-400">Orang</span>
+            </div>
+        </header>
+
+        <section class="space-y-6">
+            <div class="glass-card rounded-2xl p-6 shadow-lg">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-gray-400">Progress Kesiapan Acara</span>
+                    <span class="text-2xl font-black text-brandSecondary" id="progress-text">0%</span>
+                </div>
+                <div class="w-full bg-white/5 rounded-full h-4 p-0.5 overflow-hidden border border-white/5">
+                    <div id="progress-bar" class="bg-gradient-to-r from-brandPrimary to-brandSecondary h-full rounded-full transition-all duration-700 ease-out shadow-[0_0_15px_rgba(255,107,0,0.5)]" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between relative group overflow-hidden">
+                    <div class="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">Total Barang</div>
+                    <div class="text-3xl sm:text-4xl font-black tracking-tight mt-1 text-white" id="stat-total-barang">0</div>
+                    <div class="absolute right-4 bottom-4 text-3xl opacity-10 group-hover:opacity-20 transition-opacity">📦</div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between relative group overflow-hidden">
+                    <div class="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">Barang Selesai</div>
+                    <div class="text-3xl sm:text-4xl font-black tracking-tight mt-1 text-green-400" id="stat-barang-selesai">0</div>
+                    <div class="absolute right-4 bottom-4 text-3xl opacity-10 group-hover:opacity-20 transition-opacity">✅</div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between relative group overflow-hidden">
+                    <div class="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">Total Biaya</div>
+                    <div class="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight mt-1 text-brandSecondary truncate" id="stat-total-biaya">Rp 0</div>
+                    <div class="absolute right-4 bottom-4 text-3xl opacity-10 group-hover:opacity-20 transition-opacity">💰</div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between relative group overflow-hidden border-brandPrimary/20 bg-brandPrimary/5">
+                    <div class="text-gray-300 text-xs font-semibold uppercase tracking-wider mb-2">Patungan / Orang</div>
+                    <div class="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight mt-1 text-brandPrimary truncate" id="stat-patungan">Rp 0</div>
+                    <div class="absolute right-4 bottom-4 text-3xl opacity-10 group-hover:opacity-20 transition-opacity">🤝</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl">
+            <h2 class="text-xl font-bold tracking-tight mb-6 flex items-center gap-2">
+                <span>👥</span> Daftar Peserta <span class="text-xs text-gray-400 font-normal">(17 Orang)</span>
+            </h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3" id="participants-grid">
+                </div>
+        </section>
+
+        <section class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <h2 class="text-xl font-bold tracking-tight flex items-center gap-2">
+                    <span>🛒</span> Checklist Kebutuhan Barang
+                </h2>
+                <button onclick="addNewItem()" class="w-full sm:w-auto bg-brandPrimary hover:bg-brandPrimary/90 text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-lg shadow-brandPrimary/20 transition-all flex items-center justify-center gap-2 active:scale-95">
+                    <span>+</span> Tambah Barang
+                </button>
+            </div>
+
+            <div class="overflow-x-auto w-full rounded-2xl border border-white/5">
+                <table class="w-full text-left border-collapse min-w-[600px]">
+                    <thead>
+                        <tr class="bg-white/5 border-b border-white/10 text-gray-300 text-xs font-semibold uppercase tracking-wider">
+                            <th class="p-4 text-center w-12">Selesai</th>
+                            <th class="p-4">Nama Barang</th>
+                            <th class="p-4 w-28">Jumlah</th>
+                            <th class="p-4 w-40">PJ</th>
+                            <th class="p-4 w-44">Harga (Rp)</th>
+                            <th class="p-4 text-center w-16">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="checklist-table-body" class="divide-y divide-white/5 text-sm">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+            <h2 class="text-xl font-bold tracking-tight flex items-center gap-2">
+                <span>💳</span> Status Patungan Pembayaran
+            </h2>
+            <div class="overflow-x-auto w-full rounded-2xl border border-white/5">
+                <table class="w-full text-left border-collapse min-w-[500px]">
+                    <thead>
+                        <tr class="bg-white/5 border-b border-white/10 text-gray-300 text-xs font-semibold uppercase tracking-wider">
+                            <th class="p-4">Nama Peserta</th>
+                            <th class="p-4 text-center w-36">Sudah Bayar</th>
+                            <th class="p-4 w-52">Nominal Bayar (Rp)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patungan-table-body" class="divide-y divide-white/5 text-sm">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="flex flex-col sm:flex-row justify-end items-center gap-4 pt-4">
+            <button onclick="exportData()" class="w-full sm:w-auto bg-white/5 hover:bg-white/10 text-white border border-white/10 font-semibold text-sm px-6 py-3 rounded-xl transition-all flex items-center justify-center gap-2 active:scale-95">
+                <span>📥</span> Export Data (JSON)
+            </button>
+            <button onclick="resetAllData()" class="w-full sm:w-auto bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-semibold text-sm px-6 py-3 rounded-xl transition-all flex items-center justify-center gap-2 active:scale-95">
+                <span>🔄</span> Reset Semua Data
+            </button>
+        </section>
+
+    </div>
+
+    <script>
+        // Data Awal Komunitas / Peserta
+        const staticParticipants = [
+            "Cak Dafa", "Cak Ega", "Cak Yusuf", "Cak Bilal", "Cak Loko", 
+            "Cak Bima Akmal", "Cak Kiki", "Cak Taul", "Cak Nabil", 
+            "Mba Salwa", "Mbaa Bilqis", "Mba Risna", "Mba Vita", 
+            "Mba Binta", "Mba Evi", "Mba Dhenika", "Mba Ind"
+        ];
+
+        // Data Awal Kebutuhan Barang
+        const initialChecklist = [
+            { name: "Daging Burger", qty: "3 Kg", pj: "", price: 0, checked: false },
+            { name: "Roti Burger", qty: "34 Pcs", pj: "", price: 0, checked: false },
+            { name: "Keju Slice", qty: "3 Pack", pj: "", price: 0, checked: false },
+            { name: "Selada", qty: "2 Buah", pj: "", price: 0, checked: false },
+            { name: "Tomat", qty: "2 Kg", pj: "", price: 0, checked: false },
+            { name: "Ayam Marinasi", qty: "4 Kg", pj: "", price: 0, checked: false },
+            { name: "Sosis", qty: "3 Kg", pj: "", price: 0, checked: false },
+            { name: "Saus BBQ", qty: "2 Botol", pj: "", price: 0, checked: false },
+            { name: "Arang", qty: "5 Kg", pj: "", price: 0, checked: false },
+            { name: "Capit Grill", qty: "2", pj: "", price: 0, checked: false },
+            { name: "Korek Api", qty: "2", pj: "", price: 0, checked: false },
+            { name: "Minuman", qty: "4 Dus", pj: "", price: 0, checked: false },
+            { name: "Es Batu", qty: "3 Kantong", pj: "", price: 0, checked: false },
+            { name: "Tisu", qty: "6 Pack", pj: "", price: 0, checked: false },
+            { name: "Kantong Sampah", qty: "2 Roll", pj: "", price: 0, checked: false }
+        ];
+
+        // State Aplikasi
+        let checklistData = [];
+        let patunganData = [];
+
+        // Inisialisasi Aplikasi
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLocalStorageData();
+            renderParticipantsGrid();
+            renderAll();
+        });
+
+        function loadLocalStorageData() {
+            const savedChecklist = localStorage.getItem('bg_river_checklist');
+            const savedPatungan = localStorage.getItem('bg_river_patungan');
+
+            if (savedChecklist) {
+                checklistData = JSON.parse(savedChecklist);
+            } else {
+                // Buat id unik untuk mempermudah manipulasi data checklist
+                checklistData = initialChecklist.map((item, idx) => ({ id: 'item_' + Date.now() + '_' + idx, ...item }));
+                saveChecklistToStorage();
+            }
+
+            if (savedPatungan) {
+                patunganData = JSON.parse(savedPatungan);
+            } else {
+                patunganData = staticParticipants.map(name => ({
+                    name: name,
+                    paid: false,
+                    amount: 0,
+                    isCustomAmount: false
+                }));
+                savePatunganToStorage();
+            }
+        }
+
+        function saveChecklistToStorage() {
+            localStorage.setItem('bg_river_checklist', JSON.stringify(checklistData));
+        }
+
+        function savePatunganToStorage() {
+            localStorage.setItem('bg_river_patungan', JSON.stringify(patunganData));
+        }
+
+        // Render Komponen Utama
+        function renderAll() {
+            calculateStatsAndRenderDashboard();
+            renderChecklistTable();
+            renderPatunganTable();
+            updateParticipantsStatus();
+        }
+
+        // Render Grid Peserta Static
+        function renderParticipantsGrid() {
+            const grid = document.getElementById('participants-grid');
+            grid.innerHTML = staticParticipants.map(name => {
+                const initial = name.startsWith('Mba') ? '👩‍🦰' : '👨‍🦱';
+                return `
+                    <div id="card-user-${name.replace(/\s+/g, '-')}" class="glass-card rounded-xl p-3 flex items-center gap-3 transition-all">
+                        <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-sm shadow-inner">${initial}</div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-semibold truncate text-gray-200">${name}</p>
+                            <p id="card-status-${name.replace(/\s+/g, '-')}" class="text-[10px] text-gray-500 font-medium tracking-wide mt-0.5">Belum Bayar</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Hitung Logika & Update Dashboard Dinamis
+        function calculateStatsAndRenderDashboard() {
+            const totalBarang = checklistData.length;
+            const barangSelesai = checklistData.filter(item => item.checked).length;
+            const totalBiaya = checklistData.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+            const patunganPerOrang = Math.ceil(totalBiaya / staticParticipants.length);
+
+            // Progress Bar Logic
+            const progressPercent = totalBarang > 0 ? Math.round((barangSelesai / totalBarang) * 100) : 0;
+            document.getElementById('progress-text').innerText = `${progressPercent}%`;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // Dashboard Stats Updates
+            document.getElementById('stat-total-barang').innerText = totalBarang;
+            document.getElementById('stat-barang-selesai').innerText = barangSelesai;
+            document.getElementById('stat-total-biaya').innerText = formatRupiah(totalBiaya);
+            document.getElementById('stat-patungan').innerText = formatRupiah(patunganPerOrang);
+
+            // Update nilai target patungan otomatis bagi partisipan yang nominalnya tidak dikustomisasi secara manual
+            patunganData.forEach(p => {
+                if (!p.isCustomAmount) {
+                    p.amount = patunganPerOrang;
+                }
+            });
+            savePatunganToStorage();
+        }
+
+        function updateParticipantsStatus() {
+            patunganData.forEach(p => {
+                const cardIdStr = p.name.replace(/\s+/g, '-');
+                const statusEl = document.getElementById(`card-status-${cardIdStr}`);
+                const cardEl = document.getElementById(`card-user-${cardIdStr}`);
+                
+                if (statusEl && cardEl) {
+                    if (p.paid) {
+                        statusEl.innerText = `Lunas (${formatRupiah(p.amount)})`;
+                        statusEl.className = "text-[10px] text-green-400 font-semibold tracking-wide mt-0.5";
+                        cardEl.classList.add('border-green-500/20', 'bg-green-500/5');
+                    } else {
+                        statusEl.innerText = "Belum Bayar";
+                        statusEl.className = "text-[10px] text-gray-500 font-medium tracking-wide mt-0.5";
+                        cardEl.classList.remove('border-green-500/20', 'bg-green-500/5');
+                    }
+                }
+            });
+        }
+
+        // Render Checklist Kebutuhan Barang
+        function renderChecklistTable() {
+            const tbody = document.getElementById('checklist-table-body');
+            if (checklistData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-gray-500 font-medium italic">Tidak ada data kebutuhan barang. Silakan tambah barang baru.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = checklistData.map((item, index) => `
+                <tr class="hover:bg-white/[0.02] transition-colors ${item.checked ? 'bg-white/[0.01] line-through text-gray-500' : ''}">
+                    <td class="p-4 text-center">
+                        <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheckItem('${item.id}', this.checked)" class="w-5 h-5 rounded border-white/20 bg-black/40 text-brandPrimary focus:ring-brandPrimary accent-brandPrimary cursor-pointer">
+                    </td>
+                    <td class="p-4 font-medium">
+                        <input type="text" value="${escapeHtml(item.name)}" onchange="updateItemData('${item.id}', 'name', this.value)" class="bg-transparent border-b border-transparent hover:border-white/10 focus:border-brandPrimary focus:outline-none w-full py-1 text-white ${item.checked ? 'line-through text-gray-500' : ''}">
+                    </td>
+                    <td class="p-4">
+                        <input type="text" value="${escapeHtml(item.qty)}" onchange="updateItemData('${item.id}', 'qty', this.value)" class="bg-transparent border-b border-transparent hover:border-white/10 focus:border-brandPrimary focus:outline-none w-full py-1 text-gray-300 ${item.checked ? 'line-through text-gray-500' : ''}">
+                    </td>
+                    <td class="p-4">
+                        <input type="text" placeholder="Isi PJ..." value="${escapeHtml(item.pj)}" onchange="updateItemData('${item.id}', 'pj', this.value)" class="bg-transparent border-b border-transparent hover:border-white/10 focus:border-brandPrimary focus:outline-none w-full py-1 text-brandSecondary placeholder-gray-600 font-medium ${item.checked ? 'text-gray-500' : ''}">
+                    </td>
+                    <td class="p-4">
+                        <input type="number" placeholder="0" value="${item.price || ''}" onchange="updateItemData('${item.id}', 'price', this.value)" class="bg-transparent border-b border-transparent hover:border-white/10 focus:border-brandPrimary focus:outline-none w-full py-1 text-white font-mono ${item.checked ? 'text-gray-500' : ''}">
+                    </td>
+                    <td class="p-4 text-center">
+                        <button onclick="deleteItem('${item.id}')" class="text-gray-500 hover:text-red-400 p-2 rounded-lg transition-colors group" title="Hapus Barang">
+                            <span class="inline-block transform group-hover:scale-110">🗑️</span>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Render Tabel Status Patungan Pembayaran
+        function renderPatunganTable() {
+            const tbody = document.getElementById('patungan-table-body');
+            tbody.innerHTML = patunganData.map((p, index) => `
+                <tr class="hover:bg-white/[0.02] transition-colors ${p.paid ? 'bg-brandPrimary/[0.02]' : ''}">
+                    <td class="p-4 font-semibold text-gray-200">${p.name}</td>
+                    <td class="p-4 text-center">
+                        <input type="checkbox" ${p.paid ? 'checked' : ''} onchange="togglePatunganPaid(${index}, this.checked)" class="w-5 h-5 rounded border-white/20 bg-black/40 text-brandPrimary focus:ring-brandPrimary accent-brandPrimary cursor-pointer">
+                    </td>
+                    <td class="p-4">
+                        <input type="number" value="${p.amount}" onchange="updatePatunganAmount(${index}, this.value)" class="bg-black/30 border border-white/10 rounded-xl px-3 py-1.5 w-full text-white focus:border-brandPrimary focus:outline-none font-mono text-sm">
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Event Handler & Data Mutator
+        function toggleCheckItem(id, isChecked) {
+            const index = checklistData.findIndex(item => item.id === id);
+            if (index !== -1) {
+                checklistData[index].checked = isChecked;
+                saveChecklistToStorage();
+                calculateStatsAndRenderDashboard();
+                renderChecklistTable(); // Rerender untuk memicu visual coret (line-through)
+            }
+        }
+
+        function updateItemData(id, field, value) {
+            const index = checklistData.findIndex(item => item.id === id);
+            if (index !== -1) {
+                if (field === 'price') {
+                    checklistData[index][field] = Math.max(0, parseFloat(value) || 0);
+                } else {
+                    checklistData[index][field] = value;
+                }
+                saveChecklistToStorage();
+                calculateStatsAndRenderDashboard();
+                renderPatunganTable(); // Perubahan harga mendikte kalkulasi patungan
+                updateParticipantsStatus();
+            }
+        }
+
+        function addNewItem() {
+            const newItem = {
+                id: 'item_' + Date.now(),
+                name: "Barang Baru",
+                qty: "1 Pcs",
+                pj: "",
+                price: 0,
+                checked: false
+            };
+            checklistData.push(newItem);
+            saveChecklistToStorage();
+            renderAll();
+        }
+
+        function deleteItem(id) {
+            checklistData = checklistData.filter(item => item.id !== id);
+            saveChecklistToStorage();
+            renderAll();
+        }
+
+        function togglePatunganPaid(index, isChecked) {
+            patunganData[index].paid = isChecked;
+            savePatunganToStorage();
+            updateParticipantsStatus();
+        }
+
+        function updatePatunganAmount(index, value) {
+            patunganData[index].amount = Math.max(0, parseFloat(value) || 0);
+            patunganData[index].isCustomAmount = true; // Kunci agar tidak ter-overwrite perhitungan otomatis total biaya
+            savePatunganToStorage();
+            updateParticipantsStatus();
+        }
+
+        // Eksport Data dalam bentuk JSON File download
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+                checklist: checklistData,
+                patungan: patunganData
+            }, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "Burger_Grill_River_Data.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        // Reset Aplikasi ke Kondisi Awal
+        function resetAllData() {
+            if (confirm("Apakah Anda yakin ingin mengatur ulang (reset) semua data persiapan? Semua data kustomisasi di penyimpanan lokal akan terhapus.")) {
+                localStorage.removeItem('bg_river_checklist');
+                localStorage.removeItem('bg_river_patungan');
+                loadLocalStorageData();
+                renderAll();
+            }
+        }
+
+        // Utilitas Pembantu Format Keuangan Rupiah
+        function formatRupiah(number) {
+            return new Intl.NumberFormat("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                minimumFractionDigits: 0
+            }).format(number);
+        }
+
+        // Utilitas Anti XSS Injection untuk Input Teks Bebas
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
